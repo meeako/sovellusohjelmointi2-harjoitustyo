@@ -1,0 +1,43 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+  previewFeatures = ["strictUndefinedChecks"]
+}
+
+datasource db {
+  provider = "sqlite"
+  }
+
+  model Kayttaja {
+    id Int @id @default(autoincrement())
+    tunnus String @unique
+    salasana String
+    rooli String @default("kayttaja")
+    suosikit Suosikki[]
+  }
+
+  model Rotu {
+    id Int @id @default(autoincrement())
+    nimi String
+    koko String
+    roturyhma String
+    energisyys Int
+    koulutettavuus Int
+    turkinhoito Int
+    lapsiystavallisyys Int
+    kuvaus String
+    suosikit Suosikki[]
+    kuva String?
+  }
+
+    model Suosikki {
+    id Int @id @default(autoincrement())
+    kayttajaId Int
+    rotuId Int
+    kayttaja Kayttaja @relation(fields: [kayttajaId], references: [id])
+    rotu Rotu @relation(fields: [rotuId], references: [id])
+    @@unique([kayttajaId, rotuId])
+  }
