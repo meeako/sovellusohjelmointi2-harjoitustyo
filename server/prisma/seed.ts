@@ -91,10 +91,25 @@ const rodut = [
   }
 ]
 
+const kayttajat = [
+  {
+    "tunnus": "testi",
+    "salasana": "c1aca8a2b9c221252828f7efa7f6a04446d65ea32c3de5868a4c4629f0c66e5a"
+  },
+  {
+    "tunnus": "admin",
+    "salasana": "0a16f33c53caaff4b273380d5cfe08c6c482899f7a01dc91b8e749e38af7e9ed",
+    "rooli": "admin"
+  }
+]
+
 const main = async () => {
     await prisma.rotu.deleteMany();
     await prisma.rotu.createMany({data: rodut});
     console.log(`Tietokantaan lisättiin ${rodut.length} koirarotua.`)
+    await prisma.kayttaja.deleteMany();
+    await prisma.kayttaja.createMany({data: kayttajat});
+    console.log(`Tietokantaan lisättiin ${kayttajat.length} uutta käyttäjää.`)
 }
     
 main()

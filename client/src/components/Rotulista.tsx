@@ -10,6 +10,7 @@ import PoistaRotu from "./PoistaRotu";
 import type { Metodi } from "../types/metodi";
 import type { Haku } from "../types/haku";
 import { Link } from "react-router";
+import type { LoginTiedot } from "../App";
 
 interface ApiData {
     rodut: Rotu[];
@@ -26,6 +27,7 @@ interface Props {
     apiData: ApiData;
     valittuRotu: Rotu;
     setValittuRotu: Dispatch<SetStateAction<Rotu>>;
+    loginTiedot: LoginTiedot;
 }
 
 function Rotulista(props : Props) {
@@ -52,12 +54,14 @@ function Rotulista(props : Props) {
                                     </ListItemAvatar>
                                     <ListItemText primary={alkukirjain(rotu.nimi)} secondary={alkukirjain(rotu.roturyhma)}/>
                                 </ListItemButton>
-                                <Stack sx={{width: "40px", justifyContent: "flex-end"}}>
-                                    <ListItemButton component={Link} to={`/${rotu.id}/muokkaa`}>
-                                        <EditIcon/>
-                                    </ListItemButton>
-                                    <ListItemButton onClick={() => avaaIkkuna(rotu.id)}><DeleteIcon/></ListItemButton>
-                                </Stack>
+                                {props.loginTiedot.rooli === "admin" && (
+                                    <Stack sx={{width: "40px", justifyContent: "flex-end"}}>
+                                        <ListItemButton component={Link} to={`/${rotu.id}/muokkaa`}>
+                                            <EditIcon/>
+                                        </ListItemButton>
+                                        <ListItemButton onClick={() => avaaIkkuna(rotu.id)}><DeleteIcon/></ListItemButton>
+                                    </Stack>
+                                )}
                             </ListItem>
                         </>
                     )

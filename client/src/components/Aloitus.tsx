@@ -1,11 +1,12 @@
-import { Alert, Button, Container } from "@mui/material";
+import { Alert, Button, Stack } from "@mui/material";
 import Rotulista from "./Rotulista";
 import { Link } from "react-router";
 import type { Metodi } from "../types/metodi";
 import type { Rotu } from "../types/rotu";
 import type { Haku } from "../types/haku";
-import type { ApiData } from "../App";
-import type { Dispatch, SetStateAction } from "react";
+import type { ApiData, LoginTiedot } from "../App";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import Login from "./Login";
 
 interface Props {
     apiKutsu: (
@@ -15,21 +16,49 @@ interface Props {
         haku?: Haku
     ) => Promise<void>;
     apiData: ApiData;
-    viesti?: string;
+    viesti?: string | undefined;
+    setViesti: Dispatch<SetStateAction<string | undefined>>;
     valittuRotu: Rotu;
     setValittuRotu: Dispatch<SetStateAction<Rotu>>;
+    loginTiedot: LoginTiedot;
+    setLoginTiedot: Dispatch<SetStateAction<LoginTiedot>>;
 }
 
 function Aloitus(props : Props) {
+    const [loginIkkuna, setLoginIkkuna] = useState<boolean>(false);
+
+    const kirjauduUlos = () => {
+        localStorage.clear();
+        const uusiLoginTiedot : LoginTiedot = {
+            token: "",
+            rooli: undefined
+        }
+        props.setLoginTiedot(uusiLoginTiedot);
+    }
+
+    useEffect(() => {
+
+    }, [props.loginTiedot])
+    
     return (
-        <Container sx={{justifyContent: "center"}}>
-            <Button component={Link} to="/lisaa" variant="contained">
-                Lisää uusi rotu
+        <Stack spacing={2} sx={{justifyContent: "center", maxWidth: "500px"}}>
+            {props.loginTiedot.rooli === "admin" && (
+                <Button component={Link} to="/lisaa" variant="contained">
+                    Lisää uusi rotu
+                </Button>
+            )}
+            {props.loginTiedot.rooli == undefined ? (
+            <Button variant="contained" onClick={() => setLoginIkkuna(true)} sx={{maxWidth: "200px"}}>
+                Kirjaudu Sisään
             </Button>
-            {props.viesti !== undefined && (<Alert severity="success">{props.viesti}</Alert>)}
+            ) : <Button variant="contained" onClick={() => kirjauduUlos()}>Kirjaudu ulos</Button>}
+            <Login loginIkkuna={loginIkkuna} setLoginIkkuna={setLoginIkkuna}
+            loginTiedot={props.loginTiedot} setLoginTiedot={props.setLoginTiedot}/>
+            {props.viesti !== "" && (<Alert severity="success" onClose={() => props.setViesti("")}>
+                {props.viesti}</Alert>)}
             <Rotulista apiData={props.apiData} apiKutsu={props.apiKutsu} valittuRotu={props.valittuRotu}
-            setValittuRotu={props.setValittuRotu}/>
-        </Container>
+            setValittuRotu={props.setValittuRotu} loginTiedot={props.loginTiedot}/>
+        </Stack>
     )
 }
 

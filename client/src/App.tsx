@@ -13,6 +13,11 @@ export interface ApiData {
     virhe: string;
 }
 
+export interface LoginTiedot {
+  token: string,
+  rooli: "admin" | "kayttaja" | undefined;
+}
+
 const API_URL = "/api/rotu";
 
 function App() {
@@ -20,7 +25,7 @@ function App() {
         rodut: [],
         virhe: "",
     })
-    const [viesti, setViesti] = useState<string | undefined>();
+    const [viesti, setViesti] = useState<string | undefined>("");
     const [valittuRotu, setValittuRotu] = useState<Rotu>({
         id: 0,
         nimi: "",
@@ -32,6 +37,11 @@ function App() {
         lapsiystavallisyys: 0,
         kuvaus: ""
     });
+
+    const [loginTiedot, setLoginTiedot] = useState<LoginTiedot>({
+      token: "",
+      rooli: undefined
+    })
 
     const apiKutsu = async (
         metodi: Metodi = "GET",
@@ -56,20 +66,24 @@ function App() {
 
       let asetukset: RequestInit = { method: metodi };
 
-      if (metodi === "POST") {
-        url = id !== undefined ? `${API_URL}/${id}` : API_URL;
-        asetukset.headers = { "Content-Type": "application/json" };
+      if(metodi === "POST" || "PUT" || "DELETE") {
+        asetukset.headers = { 
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${loginTiedot.token}`
+        };
         asetukset.body = JSON.stringify(rotu);
-      }
 
-      if(metodi === "PUT") {
-        url = `${API_URL}/${valittuRotu.id}`;
-        asetukset.headers = { "Content-Type": "application/json" };
-        asetukset.body = JSON.stringify(rotu);
-      }
+        if(metodi === "POST") {
+          url = id !== undefined ? `${API_URL}/${id}` : API_URL;
+        }
 
-      if(metodi === "DELETE") {
-        url = id !== undefined ? `${API_URL}/${id}` : API_URL;
+        if(metodi === "PUT") {
+          url = `${API_URL}/${valittuRotu.id}`;
+        }
+
+        if(metodi === "DELETE") {
+          url = id !== undefined ? `${API_URL}/${id}` : API_URL;
+        }
       }
 
       try {
@@ -121,8 +135,9 @@ function App() {
 
   return (
     <Routes>
-      <Route path="/" element={<Aloitus apiKutsu={apiKutsu} apiData={apiData} viesti={viesti}
-        valittuRotu={valittuRotu} setValittuRotu={setValittuRotu}/>}/>
+      <Route path="/" element={<Aloitus apiKutsu={apiKutsu} apiData={apiData} viesti={viesti} 
+        setViesti={setViesti} valittuRotu={valittuRotu} setValittuRotu={setValittuRotu}
+        loginTiedot={loginTiedot} setLoginTiedot={setLoginTiedot}/>}/>
       <Route path="/:id" element={<Rotusivu valittuRotu={valittuRotu} setValittuRotu={setValittuRotu} 
         setApiData={setApiData}/>}/>
       <Route path="/lisaa" element={<LisaaRotu apiKutsu={apiKutsu} setViesti={setViesti}/>}/>

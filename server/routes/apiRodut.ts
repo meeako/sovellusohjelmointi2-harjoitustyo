@@ -2,6 +2,7 @@ import express, { type Request, type Response, type Router } from 'express';
 import { prisma } from '../lib/prisma';
 import { Prisma } from "../generated/prisma/client";
 import { Virhe } from '../errors/virhekasittelija';
+import tarkistaRooli from '../middleware/tarkistaRooli';
 
 const apiRodutRouter: Router = express.Router();
 apiRodutRouter.use(express.json());
@@ -14,7 +15,7 @@ const tarkistaMerkkijono = (arvo: any) => {
     return typeof arvo === "string";
 }
 
-apiRodutRouter.delete("/:id", async (req: Request, res: Response) => {
+apiRodutRouter.delete("/:id", tarkistaRooli, async (req: Request, res: Response) => {
     const valinta = await prisma.rotu.count({
         where: {id: Number(req.params.id)}
     }) === 1;
@@ -25,7 +26,7 @@ apiRodutRouter.delete("/:id", async (req: Request, res: Response) => {
     res.json(await prisma.rotu.findMany());
 })
 
-apiRodutRouter.post("/", async (req: Request, res: Response) => {
+apiRodutRouter.post("/", tarkistaRooli, async (req: Request, res: Response) => {
     const hyvaksyttyArvo = [req.body.energisyys, req.body.koulutettavuus,
         req.body.turkinhoito, req.body.lapsiystavallisyys
     ].every((i) => tarkistaArvo(i, 1, 5));
@@ -59,7 +60,7 @@ apiRodutRouter.post("/", async (req: Request, res: Response) => {
 
 })
 
-apiRodutRouter.put("/:id", async (req: Request, res: Response) => {
+apiRodutRouter.put("/:id", tarkistaRooli, async (req: Request, res: Response) => {
     const valinta = await prisma.rotu.count({
         where: {id : Number(req.params.id)}
     }) === 1;

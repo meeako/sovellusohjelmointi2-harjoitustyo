@@ -1,8 +1,8 @@
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import type { ApiData } from "../App";
 import type { Rotu } from "../types/rotu";
 import { useEffect, type Dispatch, type SetStateAction } from "react";
-import { Box, Button, Container, Stack, Typography } from "@mui/material";
+import { Box, Button, Stack, Typography } from "@mui/material";
 import alkukirjain from "../methods/alkukirjain";
 import ContentCutRoundedIcon from '@mui/icons-material/ContentCutRounded';
 import PetsRoundedIcon from '@mui/icons-material/PetsRounded';
@@ -15,11 +15,9 @@ interface Props {
     setValittuRotu: Dispatch<SetStateAction<Rotu>>;
 }
 
-
 const API_URL = "/api/rotu";
 
 function Rotusivu(props : Props) {
-    const navigate = useNavigate();
     const { id } = useParams();
 
     const haeTiedot = async() => {
