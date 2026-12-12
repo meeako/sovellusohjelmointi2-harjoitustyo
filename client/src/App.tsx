@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import type { Metodi } from "./types/metodi";
 import type { Haku } from "./types/haku";
 import MuokkaaRotua from "./components/MuokkaaRotua";
+import Rotusivu from "./components/Rotusivu";
 
 export interface ApiData {
     rodut: Rotu[];
@@ -53,10 +54,10 @@ function App() {
           url = params ? `${API_URL}?${params.toString()}` : API_URL;
       }
 
-      url = id !== undefined ? `${API_URL}/${id}` : API_URL;
       let asetukset: RequestInit = { method: metodi };
 
       if (metodi === "POST") {
+        url = id !== undefined ? `${API_URL}/${id}` : API_URL;
         asetukset.headers = { "Content-Type": "application/json" };
         asetukset.body = JSON.stringify(rotu);
       }
@@ -65,6 +66,10 @@ function App() {
         url = `${API_URL}/${valittuRotu.id}`;
         asetukset.headers = { "Content-Type": "application/json" };
         asetukset.body = JSON.stringify(rotu);
+      }
+
+      if(metodi === "DELETE") {
+        url = id !== undefined ? `${API_URL}/${id}` : API_URL;
       }
 
       try {
@@ -117,7 +122,9 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<Aloitus apiKutsu={apiKutsu} apiData={apiData} viesti={viesti}
-      valittuRotu={valittuRotu} setValittuRotu={setValittuRotu}/>}/>
+        valittuRotu={valittuRotu} setValittuRotu={setValittuRotu}/>}/>
+      <Route path="/:id" element={<Rotusivu valittuRotu={valittuRotu} setValittuRotu={setValittuRotu} 
+        setApiData={setApiData}/>}/>
       <Route path="/lisaa" element={<LisaaRotu apiKutsu={apiKutsu} setViesti={setViesti}/>}/>
       <Route path="/:id/muokkaa" element={<MuokkaaRotua apiKutsu={apiKutsu} 
         setViesti={setViesti} valittuRotu={valittuRotu} setValittuRotu={setValittuRotu}

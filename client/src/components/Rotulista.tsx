@@ -45,20 +45,20 @@ function Rotulista(props : Props) {
                 {props.apiData.rodut.map((rotu : Rotu) => {
                     return (
                         <>
-                            <ListItemButton>
-                                <ListItem key={rotu.id}>
+                            <ListItem key={rotu.id}>
+                                <ListItemButton component={Link} to={`/${rotu.id}`}>
                                     <ListItemAvatar>
                                         <Avatar alt={`${rotu.nimi}`} src={`/images/${rotu.kuva}`}/>
                                     </ListItemAvatar>
                                     <ListItemText primary={alkukirjain(rotu.nimi)} secondary={alkukirjain(rotu.roturyhma)}/>
-                                    <Stack sx={{width: "40px", justifyContent: "flex-end"}}>
-                                        <ListItemButton component={Link} to={`/${rotu.id}/muokkaa`}>
-                                            <EditIcon/>
-                                        </ListItemButton>
-                                        <ListItemButton onClick={() => avaaIkkuna(rotu.id)}><DeleteIcon/></ListItemButton>
-                                    </Stack>
-                                </ListItem>
-                            </ListItemButton>
+                                </ListItemButton>
+                                <Stack sx={{width: "40px", justifyContent: "flex-end"}}>
+                                    <ListItemButton component={Link} to={`/${rotu.id}/muokkaa`}>
+                                        <EditIcon/>
+                                    </ListItemButton>
+                                    <ListItemButton onClick={() => avaaIkkuna(rotu.id)}><DeleteIcon/></ListItemButton>
+                                </Stack>
+                            </ListItem>
                         </>
                     )
                 })}
