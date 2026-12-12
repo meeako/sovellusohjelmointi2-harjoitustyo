@@ -1,0 +1,1 @@
+export type Metodi = "GET" | "POST" | "PUT" | "DELETE";

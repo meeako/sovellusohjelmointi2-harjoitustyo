@@ -1,6 +1,6 @@
-import type { Haku } from "./Rotulista";
 import type { Rotu } from "../types/rotu";
-import type { Metodi } from "./Rotulista";
+import type { Metodi } from "../types/metodi";
+import type { Haku } from "../types/haku";
 import { useState, type FormEvent } from "react";
 import { IconButton, MenuItem, Select, Stack, TextField, Typography } from "@mui/material";
 import SearchIcon from '@mui/icons-material/Search';
@@ -10,6 +10,7 @@ interface Props {
     apiKutsu: (
         metodi?: Metodi,
         rotu?: Rotu,
+        id?: number,
         haku?: Haku
     ) => Promise<void>;
 }
@@ -25,30 +26,29 @@ function Rotuhaku(props : Props) {
     const [valittuKoko, setValittuKoko] = useState<string>("");
     const [valittuRyhma, setValittuRyhma] = useState<string>("");
 
-        const haeRodut = (e : FormEvent<HTMLFormElement>) => {
-            e.preventDefault();
-            const uusiHaku = {
-                nimi: valittuNimi,
-                koko: valittuKoko,
-                roturyhma: valittuRyhma
-            }
-            setHakuarvo(uusiHaku);
-            props.apiKutsu("GET", undefined, uusiHaku);
+    const haeRodut = (e : FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const uusiHaku = {
+            nimi: valittuNimi,
+            koko: valittuKoko,
+            roturyhma: valittuRyhma
         }
-    
-        const tyhjennaHaku = () => {
-            setValittuNimi("");
-            setValittuKoko("");
-            setValittuRyhma("");
-    
-            setHakuarvo({
-                nimi: "",
-                koko: "",
-                roturyhma: ""
-            })
-    
-            props.apiKutsu();
-        }
+        setHakuarvo(uusiHaku);
+        props.apiKutsu("GET", undefined, undefined, uusiHaku);
+    }
+
+    const tyhjennaHaku = () => {
+        setValittuNimi("");
+        setValittuKoko("");
+        setValittuRyhma("");
+        setHakuarvo({
+            nimi: "",
+            koko: "",
+            roturyhma: ""
+        })
+        props.apiKutsu();
+    }
+
     return (
         <Stack sx={{gap: "10px", maxWidth: "300px"}}>
             <form onSubmit={haeRodut}>
@@ -56,21 +56,21 @@ function Rotuhaku(props : Props) {
                     <Typography variant="caption">Hae rotua nimellä</Typography>
                     <TextField label="Rodun nimi" onChange={e => setValittuNimi((e.target.value).toLowerCase())}/>
                     <Typography variant="caption">Hae rotua koon tai roturyhmän perusteella</Typography>
-                    <Select onChange={e => setValittuKoko(e.target.value)} value={valittuKoko} label="Hae rodun koolla">
+                    <Select onChange={e => setValittuKoko(e.target.value)} value={valittuKoko}>
                         <MenuItem value="pieni">Pieni</MenuItem>
                         <MenuItem value="keskikokoinen">Keskikokoinen</MenuItem>
                         <MenuItem value="suuri">Suuri</MenuItem>
                         <MenuItem value="jättikokoinen">Jättikokoinen</MenuItem>
                     </Select>
-                    <Select onChange={e => setValittuRyhma(e.target.value)} value={valittuRyhma} label="Hae roturyhmällä">
+                    <Select onChange={e => setValittuRyhma(e.target.value)} value={valittuRyhma}>
                         <MenuItem value="seurakoirat">Seurakoirat</MenuItem>
-                        <MenuItem value="">Paimenkoirat</MenuItem>
+                        <MenuItem value="paimenkoirat">Paimenkoirat</MenuItem>
                         <MenuItem value="noutajat">Noutajat</MenuItem>
                         <MenuItem value="terrierit">Terrierit</MenuItem>
                         <MenuItem value="pystykorvat">Pystykorvat</MenuItem>
                         <MenuItem value="pohjoiset rekikoirat">Pohjoiset rekikoirat</MenuItem>
                     </Select>
-                    <Stack direction="row">
+                    <Stack direction="row" sx={{width: "100%", justifyContent: "center"}}>
                         <IconButton type="submit" sx={{width: "50%"}}><SearchIcon/></IconButton>
                         <IconButton onClick={tyhjennaHaku} sx={{width: "50%"}}><ClearIcon/></IconButton>
                     </Stack>
