@@ -16,12 +16,6 @@ interface Props {
 }
 
 function Rotuhaku(props : Props) {
-    const [hakuarvo, setHakuarvo] = useState<Haku>({
-        nimi: "",
-        koko: "",
-        roturyhma: ""
-    });
-    
     const [valittuNimi, setValittuNimi] = useState<string>("");
     const [valittuKoko, setValittuKoko] = useState<string>("");
     const [valittuRyhma, setValittuRyhma] = useState<string>("");
@@ -33,7 +27,6 @@ function Rotuhaku(props : Props) {
             koko: valittuKoko,
             roturyhma: valittuRyhma
         }
-        setHakuarvo(uusiHaku);
         props.apiKutsu("GET", undefined, undefined, uusiHaku);
     }
 
@@ -41,11 +34,6 @@ function Rotuhaku(props : Props) {
         setValittuNimi("");
         setValittuKoko("");
         setValittuRyhma("");
-        setHakuarvo({
-            nimi: "",
-            koko: "",
-            roturyhma: ""
-        })
         props.apiKutsu();
     }
 
