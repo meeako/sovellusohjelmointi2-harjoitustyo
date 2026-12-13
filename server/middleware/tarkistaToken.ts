@@ -11,7 +11,10 @@ const tarkistaToken = (req: Request, res: Response, next: NextFunction) => {
     try {
         const token: string | undefined = header.split(" ")[1];
         if (!token || !JWT_SALAISUUS) { return res.status(500).json() }
-        jwt.verify(token, JWT_SALAISUUS, { algorithms: ["HS256"] });
+        const purettu = jwt.verify(token, JWT_SALAISUUS, { algorithms: ["HS256"] });
+        if(typeof purettu === "object" && typeof purettu.id === "number") {
+            res.locals.kayttajaId = purettu.id;
+        }
     } catch {
         res.status(401).json();
     }

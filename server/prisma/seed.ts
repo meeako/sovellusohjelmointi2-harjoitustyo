@@ -104,6 +104,7 @@ const kayttajat = [
 ]
 
 const main = async () => {
+    await prisma.suosikki.deleteMany({})
     await prisma.rotu.deleteMany();
     await prisma.rotu.createMany({data: rodut});
     console.log(`Tietokantaan lisättiin ${rodut.length} koirarotua.`)

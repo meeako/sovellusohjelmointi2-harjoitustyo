@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router";
 import type { ApiData } from "../App";
 import type { Rotu } from "../types/rotu";
-import { useEffect, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { Box, Button, Stack, Typography } from "@mui/material";
 import alkukirjain from "../methods/alkukirjain";
 import ContentCutRoundedIcon from '@mui/icons-material/ContentCutRounded';
@@ -16,9 +16,11 @@ interface Props {
 }
 
 const API_URL = "/api/rotu";
+const SUOSIKIT_URL = "/api/suosikit";
 
 function Rotusivu(props : Props) {
     const { id } = useParams();
+    const [suosikit, setSuosikit] = useState<number>(0);
 
     const haeTiedot = async() => {
         try {
@@ -35,9 +37,27 @@ function Rotusivu(props : Props) {
         }
     }
 
+    const haeSuosikkienMaara = async() => {
+        try {
+            const yhteys = await fetch(`${SUOSIKIT_URL}/${props.valittuRotu.id}`)
+            if(yhteys.ok) {
+                const data = await yhteys.json();
+                setSuosikit(data.maara);
+            }
+        } catch {
+            console.log("Suosikkeja ei löytynyt");
+        }
+    }
+
     useEffect(() => {
-        haeTiedot()
+        haeTiedot();
     }, [])
+
+    useEffect(() => {
+        if (props.valittuRotu.id) {
+            haeSuosikkienMaara();
+        }
+    }, [props.valittuRotu.id]);
 
     return (
         <>
@@ -69,6 +89,7 @@ function Rotusivu(props : Props) {
                     </Stack>
                 </Stack>
                 <Typography>{props.valittuRotu.kuvaus}</Typography>
+                <Typography>{suosikit} suosikkia</Typography>
             </Stack>
         </>
     )

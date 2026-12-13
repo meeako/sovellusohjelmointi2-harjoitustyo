@@ -7,6 +7,7 @@ import type { Haku } from "../types/haku";
 import type { ApiData, LoginTiedot } from "../App";
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import Login from "./Login";
+import type Suosikki from "../types/suosikki";
 
 interface Props {
     apiKutsu: (
@@ -22,6 +23,10 @@ interface Props {
     setValittuRotu: Dispatch<SetStateAction<Rotu>>;
     loginTiedot: LoginTiedot;
     setLoginTiedot: Dispatch<SetStateAction<LoginTiedot>>;
+    suosikit: Suosikki[];
+    setSuosikit: Dispatch<SetStateAction<Suosikki[]>>;
+    lisaaSuosikkeihin: (rotuId: number) => Promise<void>;
+    poistaSuosikki: (rotuId: number) => Promise<void>;
 }
 
 function Aloitus(props : Props) {
@@ -57,7 +62,8 @@ function Aloitus(props : Props) {
             {props.viesti !== "" && (<Alert severity="success" onClose={() => props.setViesti("")}>
                 {props.viesti}</Alert>)}
             <Rotulista apiData={props.apiData} apiKutsu={props.apiKutsu} valittuRotu={props.valittuRotu}
-            setValittuRotu={props.setValittuRotu} loginTiedot={props.loginTiedot}/>
+            setValittuRotu={props.setValittuRotu} loginTiedot={props.loginTiedot} suosikit={props.suosikit}
+            setSuosikit={props.setSuosikit} lisaaSuosikkeihin={props.lisaaSuosikkeihin} poistaSuosikki={props.poistaSuosikki}/>
         </Stack>
     )
 }

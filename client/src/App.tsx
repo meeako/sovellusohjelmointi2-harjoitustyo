@@ -7,6 +7,7 @@ import type { Metodi } from "./types/metodi";
 import type { Haku } from "./types/haku";
 import MuokkaaRotua from "./components/MuokkaaRotua";
 import Rotusivu from "./components/Rotusivu";
+import type Suosikki from "./types/suosikki";
 
 export interface ApiData {
     rodut: Rotu[];
@@ -42,6 +43,74 @@ function App() {
       token: "",
       rooli: undefined
     })
+
+    const [suosikit, setSuosikit] = useState<Suosikki[]>([]);
+
+    const haeSuosikit = async () => {
+        if (!loginTiedot?.token) {
+            setSuosikit([]);
+            return;
+        }
+        let asetukset: RequestInit = { 
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${loginTiedot.token}`
+            }
+        };
+        try {
+            const yhteys = await fetch("/api/suosikit", asetukset);
+            if(yhteys.ok) {
+                const suosikit: Suosikki[] = await yhteys.json();
+                setSuosikit(suosikit);
+            }
+        } catch(error) {
+            console.error("Suosikkien hakeminen epäonnistui")
+        }
+    }
+
+    const lisaaSuosikkeihin = async (rotuId: number) => {
+        const onJoSuosikeissa = suosikit.some(
+            suosikki => suosikki.rotuId === rotuId
+        );
+
+        if (onJoSuosikeissa) {
+            return;
+        }
+        const yhteys = await fetch("/api/suosikit", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${loginTiedot.token}`
+            },
+            body: JSON.stringify({
+                rotuId: Number(rotuId)
+            })
+        });
+        if(yhteys.ok) {
+            const uusiSuosikki: Suosikki = await yhteys.json();
+            setSuosikit(edellinen => [...edellinen, uusiSuosikki]);
+        }
+    }
+
+    const poistaSuosikki = async (rotuId: number) => {
+        const poistettavaSuosikki = suosikit.find(suosikki =>
+            suosikki.rotuId === rotuId);
+        if(poistettavaSuosikki === undefined) {
+            return;
+        } else {
+            const yhteys = await fetch(`/api/suosikit/${rotuId}`, {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${loginTiedot.token}`
+                }
+            });
+            if(yhteys.ok) {
+                setSuosikit(suosikit => suosikit.filter(suosikki => suosikki.rotuId !== rotuId));
+            }
+        }
+    }
 
     const apiKutsu = async (
         metodi: Metodi = "GET",
@@ -131,13 +200,15 @@ function App() {
 
     useEffect(() => {
         apiKutsu();
+        haeSuosikit()
     }, []);
 
   return (
     <Routes>
       <Route path="/" element={<Aloitus apiKutsu={apiKutsu} apiData={apiData} viesti={viesti} 
         setViesti={setViesti} valittuRotu={valittuRotu} setValittuRotu={setValittuRotu}
-        loginTiedot={loginTiedot} setLoginTiedot={setLoginTiedot}/>}/>
+        loginTiedot={loginTiedot} setLoginTiedot={setLoginTiedot} suosikit={suosikit}
+        setSuosikit={setSuosikit} lisaaSuosikkeihin={lisaaSuosikkeihin} poistaSuosikki={poistaSuosikki}/>}/>
       <Route path="/:id" element={<Rotusivu valittuRotu={valittuRotu} setValittuRotu={setValittuRotu} 
         setApiData={setApiData}/>}/>
       <Route path="/lisaa" element={<LisaaRotu apiKutsu={apiKutsu} setViesti={setViesti}/>}/>

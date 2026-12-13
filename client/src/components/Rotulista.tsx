@@ -11,6 +11,8 @@ import type { Metodi } from "../types/metodi";
 import type { Haku } from "../types/haku";
 import { Link } from "react-router";
 import type { LoginTiedot } from "../App";
+import SuosikkiPainike from "./SuosikkiPainike";
+import type Suosikki from "../types/suosikki";
 
 interface ApiData {
     rodut: Rotu[];
@@ -28,6 +30,10 @@ interface Props {
     valittuRotu: Rotu;
     setValittuRotu: Dispatch<SetStateAction<Rotu>>;
     loginTiedot: LoginTiedot;
+    suosikit: Suosikki[];
+    setSuosikit: Dispatch<SetStateAction<Suosikki[]>>;
+    lisaaSuosikkeihin: (rotuId: number) => Promise<void>;
+    poistaSuosikki: (rotuId: number) => Promise<void>;
 }
 
 function Rotulista(props : Props) {
@@ -54,6 +60,11 @@ function Rotulista(props : Props) {
                                     </ListItemAvatar>
                                     <ListItemText primary={alkukirjain(rotu.nimi)} secondary={alkukirjain(rotu.roturyhma)}/>
                                 </ListItemButton>
+                                {props.loginTiedot.rooli !== undefined && (
+                                    <SuosikkiPainike suosikit={props.suosikit} setSuosikit={props.setSuosikit}
+                                        lisaaSuosikkeihin={props.lisaaSuosikkeihin} poistaSuosikki={props.poistaSuosikki}
+                                        rotuId={rotu.id}/>
+                                )}
                                 {props.loginTiedot.rooli === "admin" && (
                                     <Stack sx={{width: "40px", justifyContent: "flex-end"}}>
                                         <ListItemButton component={Link} to={`/${rotu.id}/muokkaa`}>
